@@ -4,10 +4,10 @@ Phases are small: each one is a slice of the app that can be built, checked
 and merged on its own.
 
 ## Phase 1 — Project Reset & Tab Navigation Shell
-- [ ] Reset Expo template boilerplate (`npm run reset-project`)
-- [ ] Configure 3-tab navigation with file-based routing: Home (`index`), Menu (`menu`), and My Bookings (`bookings`)
-- [ ] Define Silk Road design theme constants (colors: `#D97706` amber, `#1E293B` slate, `#FFFDF7` cream; large 52px+ buttons, 16pt+ body text)
-- [ ] Build Home screen per wireframes: restaurant name ("Silk Road Kitchen"), hero photo, opening hours (11:00 – 23:00), Tashkent address, and quick navigation buttons ("Book a Table", "View Menu")
+- [x] Reset Expo template boilerplate (`npm run reset-project`)
+- [x] Configure 3-tab navigation with file-based routing: Home (`index`), Menu (`menu`), and My Bookings (`bookings`)
+- [x] Define Silk Road design theme constants (colors: `#D97706` amber, `#1E293B` slate, `#FFFDF7` cream; large 52px+ buttons, 16pt+ body text)
+- [x] Build Home screen per wireframes: restaurant name ("Silk Road Kitchen"), hero photo, opening hours (11:00 – 23:00), Tashkent address, and quick navigation buttons ("Book a Table", "View Menu")
 
 ## Phase 2 — Menu & Dish Details
 - [ ] Define `MenuItem` type and mock catalog in `src/data/menu.ts` (Tashkent Plov, Achichuk Salad, Somsa, Green Tea, etc. with prices in UZS and prep times)
