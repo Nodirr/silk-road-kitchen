@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   View, 
   Text, 
@@ -7,19 +7,33 @@ import {
   TouchableOpacity, 
   SafeAreaView 
 } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { COLORS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { MENU_ITEMS } from '../../data/menu';
 import { DishCard } from '../../components/menu/DishCard';
 import { MenuItem } from '../../types/menu';
+import { preOrderStore } from '../../store/preOrderStore';
+import { ActiveBookingBanner } from '../../components/menu/ActiveBookingBanner';
+import { PreOrderStatusBar } from '../../components/menu/PreOrderStatusBar';
 
 export default function MenuScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams();
   const [activeCategory, setActiveCategory] = useState<string>('All');
+  const [booking, setBooking] = useState(preOrderStore.getBooking());
+  const [orderStats, setOrderStats] = useState({
+    count: preOrderStore.getItemCount(),
+    total: preOrderStore.getTotal()
+  });
 
-  // Check if we have an active booking session (pre-order mode)
-  const isPreOrder = !!params.tableId;
+  useEffect(() => {
+    return preOrderStore.subscribe(() => {
+      setBooking(preOrderStore.getBooking());
+      setOrderStats({
+        count: preOrderStore.getItemCount(),
+        total: preOrderStore.getTotal()
+      });
+    });
+  }, []);
 
   // Derive unique categories from menu data
   const categories = useMemo(() => {
@@ -59,16 +73,12 @@ export default function MenuScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {isPreOrder && (
-        <View style={styles.preOrderBanner}>
-          <Text style={styles.preOrderText}>
-            Pre-ordering for {params.bookingGuests} guests on {params.bookingDate} at {params.bookingTime}
-          </Text>
-        </View>
+      {booking.date && booking.time && (
+        <ActiveBookingBanner date={booking.date} time={booking.time} />
       )}
       
       <View style={styles.header}>
-        <Text style={TYPOGRAPHY.h1}>{isPreOrder ? 'Pre-order Menu' : 'Our Menu'}</Text>
+        <Text style={TYPOGRAPHY.h1}>{booking.date ? 'Pre-order Menu' : 'Our Menu'}</Text>
       </View>
 
       <View style={styles.tabsContainer}>
@@ -95,6 +105,8 @@ export default function MenuScreen() {
           </View>
         }
       />
+
+      <PreOrderStatusBar itemCount={orderStats.count} total={orderStats.total} />
     </SafeAreaView>
   );
 }
@@ -104,19 +116,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.cream,
   },
-  preOrderBanner: {
-    backgroundColor: COLORS.amber,
-    padding: SPACING.sm,
-    alignItems: 'center',
-  },
-  preOrderText: {
-    ...TYPOGRAPHY.body,
-    color: COLORS.white,
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
   header: {
     padding: SPACING.lg,
+    paddingTop: 0,
     backgroundColor: COLORS.cream,
   },
   tabsContainer: {
@@ -136,7 +138,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderWidth: 1,
     borderColor: COLORS.lightGray,
-    minHeight: 44, // Reasonable height for tabs, while maintaining 52px targets for main buttons
+    minHeight: 44,
     justifyContent: 'center',
   },
   categoryTabActive: {
@@ -153,6 +155,7 @@ const styles = StyleSheet.create({
   },
   menuList: {
     padding: SPACING.md,
+    paddingBottom: 100, // Space for status bar
   },
   emptyContainer: {
     padding: SPACING.xxl,

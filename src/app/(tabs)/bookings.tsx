@@ -8,6 +8,7 @@ import { GuestStepper } from '../../components/booking/GuestStepper';
 import { Button } from '../../components/ui/button';
 import { bookingService } from '../../services/BookingService';
 import { Table } from '../../types/table';
+import { preOrderStore } from '../../store/preOrderStore';
 
 export default function BookingsScreen() {
   const router = useRouter();
@@ -35,16 +36,11 @@ export default function BookingsScreen() {
   const handleContinue = () => {
     if (!availableTable) return;
     
-    // Navigate to menu with booking details as params
-    router.push({
-      pathname: '/menu',
-      params: {
-        bookingDate: selectedDate,
-        bookingTime: selectedTime,
-        bookingGuests: guests,
-        tableId: availableTable.id
-      }
-    });
+    // Set booking context in store
+    preOrderStore.setBooking(selectedDate, selectedTime);
+    
+    // Navigate to menu
+    router.push('/menu');
   };
 
   return (

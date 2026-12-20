@@ -24,11 +24,11 @@ and merged on its own.
   - [x] No table available alert suggesting alternative dining times
 
 ## Phase 4 — Pre-Order Assembly
-- [ ] Implement `OrderItem` and `PreOrder` models with `subtotal()`, `total()`, and `kitchenStartTime()` calculation
-- [ ] Enforce the 2-hour advance cutoff rule for pre-orders
-- [ ] Build Pre-Order screen per wireframes showing booking slot summary (`Fri, 19:00, 4 guests`), item list with quantity steppers `[-] 1 [+]`, item prices, and item subtotals
-- [ ] Add "+ Add more dishes" navigation back to the menu
-- [ ] Display running total in UZS and estimated kitchen start time for Malika
+- [x] Implement `OrderItem` and `PreOrder` models with `subtotal()`, `total()`, and `kitchenStartTime()` calculation
+- [x] Enforce the 2-hour advance cutoff rule for pre-orders
+- [x] Build Pre-Order screen per wireframes showing booking slot summary (`Fri, 19:00, 4 guests`), item list with quantity steppers `[-] 1 [+]`, item prices, and item subtotals
+- [x] Add "+ Add more dishes" navigation back to the menu
+- [x] Display running total in UZS and estimated kitchen start time for Malika
 
 ## Phase 5 — Customer Details & Booking Confirmation
 - [ ] Build Customer details entry form (Guest name, Phone number)

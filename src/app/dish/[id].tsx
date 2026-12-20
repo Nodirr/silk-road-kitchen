@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, TYPOGRAPHY, formatUZS } from '../../constants/theme';
 import { MENU_ITEMS } from '../../data/menu';
 import { QuantitySelector } from '../../components/menu/QuantitySelector';
+import { preOrderStore } from '../../store/preOrderStore';
 
 export default function DishDetailsScreen() {
   const { id } = useLocalSearchParams();
@@ -36,6 +37,11 @@ export default function DishDetailsScreen() {
       </SafeAreaView>
     );
   }
+
+  const handleAddToPreOrder = () => {
+    preOrderStore.addItem(dish, quantity);
+    router.back();
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -89,11 +95,7 @@ export default function DishDetailsScreen() {
       <View style={styles.footer}>
         <TouchableOpacity 
           style={styles.addButton}
-          onPress={() => {
-            // For Phase 2, we just navigate back or show a confirmation.
-            // Cart/Pre-order logic comes in Phase 4.
-            router.back();
-          }}
+          onPress={handleAddToPreOrder}
         >
           <Text style={styles.addButtonText}>Add to Pre-order</Text>
         </TouchableOpacity>
