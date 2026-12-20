@@ -16,12 +16,12 @@ and merged on its own.
 - [x] Build Dish Details screen/modal with back navigation, large photo, detailed description, prep time, price in UZS, and quantity selector `[-] 1 [+]`
 
 ## Phase 3 — Table Booking & Availability Check
-- [ ] Define `Table` type and mock tables in `src/data/tables.ts`
-- [ ] Implement `BookingService.findFreeTable(date, time, guests)` matching the UML sequence diagram
-- [ ] Build "Book a Table" screen per wireframes: Date picker, Time slot picker, Guest stepper `[-] 4 [+]`, and "Check availability" button
-- [ ] Implement availability feedback:
-  - Table available confirmation with party seating details
-  - No table available alert suggesting alternative dining times
+- [x] Define `Table` type and mock tables in `src/data/tables.ts`
+- [x] Implement `BookingService.findFreeTable(date, time, guests)` matching the UML sequence diagram
+- [x] Build "Book a Table" screen per wireframes: Date picker, Time slot picker, Guest stepper `[-] 4 [+]`, and "Check availability" button
+- [x] Implement availability feedback:
+  - [x] Table available confirmation with party seating details
+  - [x] No table available alert suggesting alternative dining times
 
 ## Phase 4 — Pre-Order Assembly
 - [ ] Implement `OrderItem` and `PreOrder` models with `subtotal()`, `total()`, and `kitchenStartTime()` calculation

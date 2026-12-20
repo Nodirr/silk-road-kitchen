@@ -7,7 +7,7 @@ import {
   TouchableOpacity, 
   SafeAreaView 
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { COLORS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { MENU_ITEMS } from '../../data/menu';
 import { DishCard } from '../../components/menu/DishCard';
@@ -15,7 +15,11 @@ import { MenuItem } from '../../types/menu';
 
 export default function MenuScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams();
   const [activeCategory, setActiveCategory] = useState<string>('All');
+
+  // Check if we have an active booking session (pre-order mode)
+  const isPreOrder = !!params.tableId;
 
   // Derive unique categories from menu data
   const categories = useMemo(() => {
@@ -55,8 +59,16 @@ export default function MenuScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      {isPreOrder && (
+        <View style={styles.preOrderBanner}>
+          <Text style={styles.preOrderText}>
+            Pre-ordering for {params.bookingGuests} guests on {params.bookingDate} at {params.bookingTime}
+          </Text>
+        </View>
+      )}
+      
       <View style={styles.header}>
-        <Text style={TYPOGRAPHY.h1}>Our Menu</Text>
+        <Text style={TYPOGRAPHY.h1}>{isPreOrder ? 'Pre-order Menu' : 'Our Menu'}</Text>
       </View>
 
       <View style={styles.tabsContainer}>
@@ -91,6 +103,17 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.cream,
+  },
+  preOrderBanner: {
+    backgroundColor: COLORS.amber,
+    padding: SPACING.sm,
+    alignItems: 'center',
+  },
+  preOrderText: {
+    ...TYPOGRAPHY.body,
+    color: COLORS.white,
+    fontSize: 14,
+    fontWeight: 'bold',
   },
   header: {
     padding: SPACING.lg,
