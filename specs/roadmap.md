@@ -3,24 +3,44 @@
 Phases are small: each one is a slice of the app that can be built, checked
 and merged on its own.
 
-## Phase 1 — Home screen
-- [ ] Remove the example code of the Expo template (`npm run reset-project`)
-- [ ] Tab bar with Home, Menu and My Bookings
-- [ ] Home screen as in `docs/wireframes/`: restaurant name, photo, opening
-      hours, "Book a table" and "View menu" buttons
+## Phase 1 — Project Reset & Tab Navigation Shell
+- [ ] Reset Expo template boilerplate (`npm run reset-project`)
+- [ ] Configure 3-tab navigation with file-based routing: Home (`index`), Menu (`menu`), and My Bookings (`bookings`)
+- [ ] Define Silk Road design theme constants (colors: `#D97706` amber, `#1E293B` slate, `#FFFDF7` cream; large 52px+ buttons, 16pt+ body text)
+- [ ] Build Home screen per wireframes: restaurant name ("Silk Road Kitchen"), hero photo, opening hours (11:00 – 23:00), Tashkent address, and quick navigation buttons ("Book a Table", "View Menu")
 
-## Phase 2 — Menu
-- [ ] Mock data for menu items, following the `MenuItem` class
-- [ ] Menu screen grouped by category, with photo, name and price in UZS
-- [ ] Dish details screen
+## Phase 2 — Menu & Dish Details
+- [ ] Define `MenuItem` type and mock catalog in `src/data/menu.ts` (Tashkent Plov, Achichuk Salad, Somsa, Green Tea, etc. with prices in UZS and prep times)
+- [ ] Build Menu screen with category filter tabs (`All`, `Mains`, `Salads`, `Drinks`)
+- [ ] Display dish cards featuring photos, names, prices in UZS, and preparation time badges
+- [ ] Build Dish Details screen/modal with back navigation, large photo, detailed description, prep time, price in UZS, and quantity selector `[-] 1 [+]`
 
-## Phase 3 — Book a table
-- [ ] TODO: use your wireframes and the sequence diagram
+## Phase 3 — Table Booking & Availability Check
+- [ ] Define `Table` type and mock tables in `src/data/tables.ts`
+- [ ] Implement `BookingService.findFreeTable(date, time, guests)` matching the UML sequence diagram
+- [ ] Build "Book a Table" screen per wireframes: Date picker, Time slot picker, Guest stepper `[-] 4 [+]`, and "Check availability" button
+- [ ] Implement availability feedback:
+  - Table available confirmation with party seating details
+  - No table available alert suggesting alternative dining times
 
-## Phase 4 — Pre-order
-- [ ] TODO
+## Phase 4 — Pre-Order Assembly
+- [ ] Implement `OrderItem` and `PreOrder` models with `subtotal()`, `total()`, and `kitchenStartTime()` calculation
+- [ ] Enforce the 2-hour advance cutoff rule for pre-orders
+- [ ] Build Pre-Order screen per wireframes showing booking slot summary (`Fri, 19:00, 4 guests`), item list with quantity steppers `[-] 1 [+]`, item prices, and item subtotals
+- [ ] Add "+ Add more dishes" navigation back to the menu
+- [ ] Display running total in UZS and estimated kitchen start time for Malika
 
-## Phase 5 — My Bookings
-- [ ] TODO
+## Phase 5 — Customer Details & Booking Confirmation
+- [ ] Build Customer details entry form (Guest name, Phone number)
+- [ ] Implement `Booking` model and `BookingService.createBooking(...)` generating unique booking codes (e.g., `#SRK-104`)
+- [ ] Build "Booking Confirmed" screen per wireframe: success checkmark icon `(✓)`, booking reference `#SRK-104`, confirmed date and time, guest count, assigned table number, and pre-ordered dishes summary
+- [ ] Provide quick navigation to view in "My Bookings" or return to Home
 
-Later (not planned yet): online payment, reviews, loyalty points.
+## Phase 6 — My Bookings & Cancellation
+- [ ] Implement `BookingContext` providing in-memory booking history and active reservation management
+- [ ] Build "My Bookings" screen with `[Upcoming]` and `[Past]` segment tabs
+- [ ] Render booking cards with reference number, `Confirmed` status badge, date, time, guests, table number, and pre-order list
+- [ ] Implement "Cancel booking" action updating status to `cancelled`, with free cancellation allowed up to 2 hours before booking time
+
+---
+*Later (not planned for MVP): online payments, customer reviews, loyalty points, push notifications.*
