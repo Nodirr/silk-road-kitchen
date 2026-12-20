@@ -6,7 +6,8 @@ import {
   StyleSheet, 
   ScrollView, 
   TouchableOpacity,
-  Alert
+  Alert,
+  TextInput
 } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,12 +16,18 @@ import { preOrderStore } from '../store/preOrderStore';
 import { calculateKitchenStartTime, isWithinTwoHours } from '../services/OrderUtils';
 import { QuantitySelector } from '../components/menu/QuantitySelector';
 import { Button } from '../components/ui/button';
+import { useBookings } from '../context/BookingContext';
 
 export default function PreOrderScreen() {
   const router = useRouter();
+  const { addBooking } = useBookings();
   const [items, setItems] = useState(preOrderStore.getItems());
   const [booking, setBooking] = useState(preOrderStore.getBooking());
   const [total, setTotal] = useState(preOrderStore.getTotal());
+
+  // Form State
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
 
   useEffect(() => {
     return preOrderStore.subscribe(() => {
@@ -36,6 +43,42 @@ export default function PreOrderScreen() {
 
   const handleRemove = (itemId: string) => {
     preOrderStore.removeItem(itemId);
+  };
+
+  const handleConfirm = () => {
+    if (!name.trim() || !phone.trim()) {
+      Alert.alert('Details Required', 'Please enter your name and phone number.');
+      return;
+    }
+
+    if (phone.replace(/\D/g, '').length < 7) {
+      Alert.alert('Invalid Phone', 'Please enter a valid phone number (at least 7 digits).');
+      return;
+    }
+
+    if (!booking.date || !booking.time) {
+      Alert.alert('Error', 'Missing booking date or time. Please start over.');
+      return;
+    }
+
+    try {
+      addBooking({
+        customer: { name, phone },
+        date: booking.date,
+        time: booking.time,
+        guests: preOrderStore.getGuestCount?.() || 4, // Fallback if guest count isn't in preOrderStore yet
+        preOrder: {
+          items: items,
+          total: () => total,
+          kitchenStartTime: (t: string) => calculateKitchenStartTime(t, preOrderStore.getMaxPrepTime()) || t
+        }
+      });
+
+      preOrderStore.clear();
+      router.replace('/booking-confirmed');
+    } catch (error: any) {
+      Alert.alert('Booking Failed', error.message || 'An unexpected error occurred.');
+    }
   };
 
   const kitchenStartTime = booking.time 
@@ -112,6 +155,32 @@ export default function PreOrderScreen() {
           )}
         </View>
 
+        {/* Guest Details Form */}
+        <View style={styles.formSection}>
+          <Text style={styles.sectionTitle}>Guest Details</Text>
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>Full Name</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Enter your name"
+              value={name}
+              onChangeText={setName}
+              placeholderTextColor={COLORS.gray}
+            />
+          </View>
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>Phone Number</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="+998 90 123 45 67"
+              value={phone}
+              onChangeText={setPhone}
+              keyboardType="phone-pad"
+              placeholderTextColor={COLORS.gray}
+            />
+          </View>
+        </View>
+
         {/* Totals & Kitchen Time */}
         {items.length > 0 && (
           <View style={styles.footerInfo}>
@@ -142,9 +211,7 @@ export default function PreOrderScreen() {
         
         <Button 
           title="Confirm Booking" 
-          onPress={() => {
-            Alert.alert("Phase 5", "Booking confirmation flow will be implemented in the next phase.");
-          }}
+          onPress={handleConfirm}
           style={styles.confirmBtn}
         />
       </View>
@@ -204,9 +271,37 @@ const styles = StyleSheet.create({
   itemsSection: {
     marginBottom: SPACING.xl,
   },
+  formSection: {
+    marginBottom: SPACING.xl,
+    backgroundColor: COLORS.white,
+    padding: SPACING.lg,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: COLORS.lightGray,
+  },
   sectionTitle: {
     ...TYPOGRAPHY.h2,
     marginBottom: SPACING.md,
+  },
+  inputContainer: {
+    marginBottom: SPACING.md,
+  },
+  inputLabel: {
+    ...TYPOGRAPHY.body,
+    fontSize: 14,
+    color: COLORS.gray,
+    marginBottom: 4,
+  },
+  input: {
+    ...TYPOGRAPHY.body,
+    height: 52,
+    borderWidth: 1,
+    borderColor: COLORS.lightGray,
+    borderRadius: 12,
+    paddingHorizontal: SPACING.md,
+    fontSize: 16,
+    color: COLORS.slate,
+    backgroundColor: COLORS.cream,
   },
   itemCard: {
     backgroundColor: COLORS.white,

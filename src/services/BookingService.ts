@@ -1,7 +1,15 @@
 import { TABLES, MOCK_BOOKINGS } from '../data/tables';
-import { Table, Booking } from '../types/table';
+import { Table } from '../types/table';
+import { Booking, CreateBookingInput } from '../types/booking';
 
 class BookingService {
+  private activeBookings: Booking[] = [];
+
+  constructor() {
+    // In a real app, we'd initialize from a database. 
+    // Here we'll manage them in the service/context.
+  }
+
   findFreeTable(date: string, time: string, guests: number): Table | null {
     // 1. Filter tables by capacity (seats >= guests)
     const suitableTables = TABLES.filter((table) => table.seats >= guests);
@@ -9,21 +17,56 @@ class BookingService {
     // 2. Sort by capacity (ascending) to pick the smallest fit
     suitableTables.sort((a, b) => a.seats - b.seats);
 
-    // 3. Check against mock bookings for conflicts
+    // 3. Check against mock bookings AND active bookings for conflicts
     for (const table of suitableTables) {
-      const isOccupied = MOCK_BOOKINGS.some(
+      const isOccupiedByMock = MOCK_BOOKINGS.some(
         (booking) =>
           booking.tableId === table.id &&
           booking.date === date &&
           booking.time === time
       );
 
-      if (!isOccupied) {
+      const isOccupiedByActive = this.activeBookings.some(
+        (booking) =>
+          booking.table.id === table.id &&
+          booking.date === date &&
+          booking.time === time &&
+          booking.status !== 'cancelled'
+      );
+
+      if (!isOccupiedByMock && !isOccupiedByActive) {
         return table;
       }
     }
 
     return null;
+  }
+
+  createBooking(input: CreateBookingInput): Booking {
+    const table = this.findFreeTable(input.date, input.time, input.guests);
+    
+    if (!table) {
+      throw new Error('No table available for this time and guest count.');
+    }
+
+    const booking: Booking = {
+      id: this.generateBookingId(),
+      customer: input.customer,
+      table: table,
+      date: input.date,
+      time: input.time,
+      guests: input.guests,
+      status: 'confirmed',
+      preOrder: input.preOrder,
+    };
+
+    this.activeBookings.push(booking);
+    return booking;
+  }
+
+  private generateBookingId(): string {
+    const random = Math.floor(1000 + Math.random() * 9000);
+    return `SRK-${random}`;
   }
 
   getAlternativeSlots(date: string, time: string, guests: number): string[] {
@@ -45,6 +88,11 @@ class BookingService {
     }
 
     return alternatives;
+  }
+
+  // Helper to add externally (from Context)
+  registerBooking(booking: Booking) {
+    this.activeBookings.push(booking);
   }
 }
 

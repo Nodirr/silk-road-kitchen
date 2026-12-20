@@ -7,6 +7,6 @@ export interface OrderItem {
 
 export interface PreOrder {
   items: OrderItem[];
-  bookingDate: string;
-  bookingTime: string;
+  total: () => number;
+  kitchenStartTime: (bookingTime: string) => string;
 }

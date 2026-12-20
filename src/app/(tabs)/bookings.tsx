@@ -37,7 +37,7 @@ export default function BookingsScreen() {
     if (!availableTable) return;
     
     // Set booking context in store
-    preOrderStore.setBooking(selectedDate, selectedTime);
+    preOrderStore.setBooking(selectedDate, selectedTime, guests);
     
     // Navigate to menu
     router.push('/menu');

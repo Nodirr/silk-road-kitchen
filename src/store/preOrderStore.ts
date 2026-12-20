@@ -5,16 +5,22 @@ class PreOrderStore {
   private items: Map<string, OrderItem> = new Map();
   private bookingDate: string | null = null;
   private bookingTime: string | null = null;
+  private guests: number = 2;
   private listeners: Set<() => void> = new Set();
 
-  setBooking(date: string, time: string) {
+  setBooking(date: string, time: string, guests: number = 2) {
     this.bookingDate = date;
     this.bookingTime = time;
+    this.guests = guests;
     this.notify();
   }
 
   getBooking() {
-    return { date: this.bookingDate, time: this.bookingTime };
+    return { date: this.bookingDate, time: this.bookingTime, guests: this.guests };
+  }
+
+  getGuestCount() {
+    return this.guests;
   }
 
   addItem(menuItem: MenuItem, quantity: number = 1) {

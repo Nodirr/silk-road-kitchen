@@ -31,10 +31,10 @@ and merged on its own.
 - [x] Display running total in UZS and estimated kitchen start time for Malika
 
 ## Phase 5 — Customer Details & Booking Confirmation
-- [ ] Build Customer details entry form (Guest name, Phone number)
-- [ ] Implement `Booking` model and `BookingService.createBooking(...)` generating unique booking codes (e.g., `#SRK-104`)
-- [ ] Build "Booking Confirmed" screen per wireframe: success checkmark icon `(✓)`, booking reference `#SRK-104`, confirmed date and time, guest count, assigned table number, and pre-ordered dishes summary
-- [ ] Provide quick navigation to view in "My Bookings" or return to Home
+- [x] Build Customer details entry form (Guest name, Phone number)
+- [x] Implement `Booking` model and `BookingService.createBooking(...)` generating unique booking codes (e.g., `#SRK-104`)
+- [x] Build "Booking Confirmed" screen per wireframe: success checkmark icon `(✓)`, booking reference `#SRK-104`, confirmed date and time, guest count, assigned table number, and pre-ordered dishes summary
+- [x] Provide quick navigation to view in "My Bookings" or return to Home
 
 ## Phase 6 — My Bookings & Cancellation
 - [ ] Implement `BookingContext` providing in-memory booking history and active reservation management
