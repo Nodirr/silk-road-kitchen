@@ -37,10 +37,10 @@ and merged on its own.
 - [x] Provide quick navigation to view in "My Bookings" or return to Home
 
 ## Phase 6 — My Bookings & Cancellation
-- [ ] Implement `BookingContext` providing in-memory booking history and active reservation management
-- [ ] Build "My Bookings" screen with `[Upcoming]` and `[Past]` segment tabs
-- [ ] Render booking cards with reference number, `Confirmed` status badge, date, time, guests, table number, and pre-order list
-- [ ] Implement "Cancel booking" action updating status to `cancelled`, with free cancellation allowed up to 2 hours before booking time
+- [x] Implement `BookingContext` providing in-memory booking history and active reservation management
+- [x] Build "My Bookings" screen with `[Upcoming]` and `[Past]` segment tabs
+- [x] Render booking cards with reference number, `Confirmed` status badge, date, time, guests, table number, and pre-order list
+- [x] Implement "Cancel booking" action updating status to `cancelled`, with free cancellation allowed up to 2 hours before booking time
 
 ---
 *Later (not planned for MVP): online payments, customer reviews, loyalty points, push notifications.*

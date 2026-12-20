@@ -1,221 +1,176 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, SafeAreaView, Alert } from 'react-native';
+import React, { useState, useMemo } from 'react';
+import { 
+  View, 
+  Text, 
+  StyleSheet, 
+  FlatList, 
+  SafeAreaView, 
+  TouchableOpacity,
+  Alert
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { COLORS, SPACING, TYPOGRAPHY } from '../../constants/theme';
-import { DateSelector } from '../../components/booking/DateSelector';
-import { TimeSlotPicker } from '../../components/booking/TimeSlotPicker';
-import { GuestStepper } from '../../components/booking/GuestStepper';
-import { Button } from '../../components/ui/button';
+import { useBookings } from '../../context/BookingContext';
+import { BookingCard } from '../../components/booking/BookingCard';
 import { bookingService } from '../../services/BookingService';
-import { Table } from '../../types/table';
-import { preOrderStore } from '../../store/preOrderStore';
+import { Button } from '../../components/ui/button';
 
-export default function BookingsScreen() {
+type TabType = 'upcoming' | 'past';
+
+export default function MyBookingsScreen() {
   const router = useRouter();
-  
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
-  const [selectedTime, setSelectedTime] = useState('19:00');
-  const [guests, setGuests] = useState(2);
-  const [availableTable, setAvailableTable] = useState<Table | null>(null);
-  const [alternatives, setAlternatives] = useState<string[]>([]);
-  const [hasChecked, setHasChecked] = useState(false);
+  const { bookings, cancelBooking } = useBookings();
+  const [activeTab, setActiveTab] = useState<TabType>('upcoming');
 
-  const handleCheckAvailability = () => {
-    const table = bookingService.findFreeTable(selectedDate, selectedTime, guests);
-    if (table) {
-      setAvailableTable(table);
-      setAlternatives([]);
-    } else {
-      setAvailableTable(null);
-      const altSlots = bookingService.getAlternativeSlots(selectedDate, selectedTime, guests);
-      setAlternatives(altSlots);
+  const filteredBookings = useMemo(() => {
+    const now = new Date();
+    
+    return bookings.filter((booking) => {
+      const [year, month, day] = booking.date.split('-').map(Number);
+      const [hours, minutes] = booking.time.split(':').map(Number);
+      const bookingDate = new Date(year, month - 1, day, hours, minutes);
+      
+      const isPast = bookingDate < now || booking.status === 'cancelled';
+      
+      if (activeTab === 'upcoming') {
+        return !isPast;
+      } else {
+        return isPast;
+      }
+    }).sort((a, b) => {
+      // Sort upcoming by date ascending, past by date descending
+      const dateA = new Date(`${a.date}T${a.time}`).getTime();
+      const dateB = new Date(`${b.date}T${b.time}`).getTime();
+      return activeTab === 'upcoming' ? dateA - dateB : dateB - dateA;
+    });
+  }, [bookings, activeTab]);
+
+  const handleCancel = (id: string) => {
+    try {
+      cancelBooking(id);
+      Alert.alert('Success', 'Booking cancelled successfully.');
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Could not cancel booking.');
     }
-    setHasChecked(true);
   };
 
-  const handleContinue = () => {
-    if (!availableTable) return;
-    
-    // Set booking context in store
-    preOrderStore.setBooking(selectedDate, selectedTime, guests);
-    
-    // Navigate to menu
-    router.push('/menu');
-  };
+  const renderEmptyState = () => (
+    <View style={styles.emptyContainer}>
+      <Text style={styles.emptyTitle}>
+        {activeTab === 'upcoming' ? 'No upcoming bookings' : 'No past bookings'}
+      </Text>
+      <Text style={styles.emptyText}>
+        {activeTab === 'upcoming' 
+          ? "You haven't booked a table yet. Hungry for some Plov?" 
+          : "Your booking history will appear here."}
+      </Text>
+      {activeTab === 'upcoming' && (
+        <Button 
+          title="Book a Table" 
+          onPress={() => router.push('/book-table')} 
+          style={styles.emptyButton}
+        />
+      )}
+    </View>
+  );
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.header}>
-          <Text style={TYPOGRAPHY.h1}>Book a Table</Text>
-          <Text style={styles.subtitle}>Find your perfect spot at Silk Road Kitchen</Text>
-        </View>
+      <View style={styles.header}>
+        <Text style={TYPOGRAPHY.h1}>My Bookings</Text>
+      </View>
 
-        <DateSelector 
-          selectedDate={selectedDate} 
-          onDateSelect={(date) => {
-            setSelectedDate(date);
-            setHasChecked(false);
-          }} 
-        />
+      <View style={styles.tabBar}>
+        <TouchableOpacity 
+          style={[styles.tab, activeTab === 'upcoming' && styles.activeTab]}
+          onPress={() => setActiveTab('upcoming')}
+        >
+          <Text style={[styles.tabText, activeTab === 'upcoming' && styles.activeTabText]}>
+            Upcoming
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity 
+          style={[styles.tab, activeTab === 'past' && styles.activeTab]}
+          onPress={() => setActiveTab('past')}
+        >
+          <Text style={[styles.tabText, activeTab === 'past' && styles.activeTabText]}>
+            Past
+          </Text>
+        </TouchableOpacity>
+      </View>
 
-        <GuestStepper 
-          guests={guests} 
-          onGuestsChange={(count) => {
-            setGuests(count);
-            setHasChecked(false);
-          }} 
-        />
-
-        <TimeSlotPicker 
-          selectedTime={selectedTime} 
-          onTimeSelect={(time) => {
-            setSelectedTime(time);
-            setHasChecked(false);
-          }} 
-        />
-
-        <View style={styles.checkSection}>
-          {!hasChecked ? (
-            <Button 
-              title="Check Availability" 
-              onPress={handleCheckAvailability} 
-            />
-          ) : (
-            <View style={styles.resultsContainer}>
-              {availableTable ? (
-                <View style={styles.successCard}>
-                  <Text style={styles.successTitle}>Table Available!</Text>
-                  <Text style={styles.successText}>
-                    We found a perfect spot for {guests} {guests === 1 ? 'person' : 'people'} at {selectedTime}.
-                  </Text>
-                  <Button 
-                    title="Continue to Pre-order" 
-                    onPress={handleContinue}
-                    style={styles.continueButton}
-                  />
-                </View>
-              ) : (
-                <View style={styles.errorCard}>
-                  <Text style={styles.errorTitle}>Fully Booked</Text>
-                  <Text style={styles.errorText}>
-                    Sorry, we don't have tables for {guests} at {selectedTime}.
-                  </Text>
-                  
-                  {alternatives.length > 0 && (
-                    <View style={styles.alternatives}>
-                      <Text style={styles.altLabel}>Suggested Slots:</Text>
-                      <View style={styles.altGrid}>
-                        {alternatives.map((slot) => (
-                          <TouchableOpacity 
-                            key={slot} 
-                            style={styles.altPill}
-                            onPress={() => {
-                              setSelectedTime(slot);
-                              setHasChecked(false);
-                            }}
-                          >
-                            <Text style={styles.altPillText}>{slot}</Text>
-                          </TouchableOpacity>
-                        ))}
-                      </View>
-                    </View>
-                  )}
-                </View>
-              )}
-            </View>
-          )}
-        </View>
-      </ScrollView>
+      <FlatList
+        data={filteredBookings}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <BookingCard 
+            booking={item} 
+            onCancel={handleCancel}
+            canCancel={bookingService.canCancel(item)}
+          />
+        )}
+        contentContainerStyle={styles.listContent}
+        ListEmptyComponent={renderEmptyState}
+      />
     </SafeAreaView>
   );
 }
-
-import { TouchableOpacity } from 'react-native';
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.cream,
   },
-  scrollContent: {
-    paddingBottom: SPACING.xl,
-  },
   header: {
     padding: SPACING.lg,
   },
-  subtitle: {
+  tabBar: {
+    flexDirection: 'row',
+    paddingHorizontal: SPACING.lg,
+    marginBottom: SPACING.md,
+    gap: SPACING.md,
+  },
+  tab: {
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    backgroundColor: COLORS.lightGray,
+  },
+  activeTab: {
+    backgroundColor: COLORS.amber,
+  },
+  tabText: {
+    ...TYPOGRAPHY.body,
+    fontWeight: 'bold',
+    color: COLORS.gray,
+  },
+  activeTabText: {
+    color: COLORS.white,
+  },
+  listContent: {
+    padding: SPACING.lg,
+    paddingTop: 0,
+    flexGrow: 1,
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 60,
+  },
+  emptyTitle: {
+    ...TYPOGRAPHY.h2,
+    color: COLORS.slate,
+    marginBottom: 8,
+  },
+  emptyText: {
     ...TYPOGRAPHY.body,
     color: COLORS.gray,
-    marginTop: 4,
+    textAlign: 'center',
+    marginBottom: SPACING.xl,
+    paddingHorizontal: SPACING.xl,
   },
-  checkSection: {
-    padding: SPACING.lg,
-  },
-  resultsContainer: {
-    width: '100%',
-  },
-  successCard: {
-    backgroundColor: '#ECFDF5',
-    padding: SPACING.lg,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#10B981',
-  },
-  successTitle: {
-    ...TYPOGRAPHY.h2,
-    color: '#065F46',
-    marginBottom: 8,
-  },
-  successText: {
-    ...TYPOGRAPHY.body,
-    color: '#065F46',
-    marginBottom: SPACING.lg,
-  },
-  continueButton: {
-    backgroundColor: '#10B981',
-  },
-  errorCard: {
-    backgroundColor: '#FEF2F2',
-    padding: SPACING.lg,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#EF4444',
-  },
-  errorTitle: {
-    ...TYPOGRAPHY.h2,
-    color: '#991B1B',
-    marginBottom: 8,
-  },
-  errorText: {
-    ...TYPOGRAPHY.body,
-    color: '#991B1B',
-    marginBottom: SPACING.md,
-  },
-  alternatives: {
-    marginTop: SPACING.sm,
-  },
-  altLabel: {
-    ...TYPOGRAPHY.body,
-    fontWeight: 'bold',
-    color: '#991B1B',
-    marginBottom: SPACING.sm,
-  },
-  altGrid: {
-    flexDirection: 'row',
-    gap: SPACING.sm,
-  },
-  altPill: {
-    backgroundColor: COLORS.white,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#EF4444',
-  },
-  altPillText: {
-    ...TYPOGRAPHY.body,
-    fontWeight: 'bold',
-    color: '#EF4444',
+  emptyButton: {
+    width: 200,
   },
 });

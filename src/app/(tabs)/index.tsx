@@ -43,7 +43,7 @@ export default function HomeScreen() {
         <View style={styles.actions}>
           <Button 
             title="Book a Table" 
-            onPress={() => router.push('/bookings')} 
+            onPress={() => router.push('/book-table')} 
             style={styles.mainButton}
           />
           <Button 

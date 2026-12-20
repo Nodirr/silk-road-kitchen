@@ -94,6 +94,32 @@ class BookingService {
   registerBooking(booking: Booking) {
     this.activeBookings.push(booking);
   }
+
+  cancelBooking(id: string): boolean {
+    const bookingIndex = this.activeBookings.findIndex((b) => b.id === id);
+    if (bookingIndex === -1) return false;
+
+    const booking = this.activeBookings[bookingIndex];
+    
+    if (!this.canCancel(booking)) {
+      throw new Error('Cancellations are only allowed up to 2 hours before the booking.');
+    }
+
+    this.activeBookings[bookingIndex].status = 'cancelled';
+    return true;
+  }
+
+  canCancel(booking: Booking): boolean {
+    const now = new Date();
+    const [year, month, day] = booking.date.split('-').map(Number);
+    const [hours, minutes] = booking.time.split(':').map(Number);
+    
+    const bookingDate = new Date(year, month - 1, day, hours, minutes);
+    const diffMs = bookingDate.getTime() - now.getTime();
+    const diffHours = diffMs / (1000 * 60 * 60);
+
+    return diffHours >= 2;
+  }
 }
 
 export const bookingService = new BookingService();

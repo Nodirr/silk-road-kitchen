@@ -6,6 +6,7 @@ interface BookingContextType {
   bookings: Booking[];
   addBooking: (input: CreateBookingInput) => Booking;
   getBookingById: (id: string) => Booking | undefined;
+  cancelBooking: (id: string) => void;
 }
 
 const BookingContext = createContext<BookingContextType | undefined>(undefined);
@@ -23,8 +24,21 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     return bookings.find((b) => b.id === id);
   };
 
+  const cancelBooking = (id: string) => {
+    try {
+      const success = bookingService.cancelBooking(id);
+      if (success) {
+        setBookings((prev) => 
+          prev.map((b) => b.id === id ? { ...b, status: 'cancelled' } : b)
+        );
+      }
+    } catch (error: any) {
+      throw error;
+    }
+  };
+
   return (
-    <BookingContext.Provider value={{ bookings, addBooking, getBookingById }}>
+    <BookingContext.Provider value={{ bookings, addBooking, getBookingById, cancelBooking }}>
       {children}
     </BookingContext.Provider>
   );
