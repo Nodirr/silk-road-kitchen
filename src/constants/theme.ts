@@ -36,3 +36,10 @@ export const TYPOGRAPHY = {
     fontWeight: '600' as const,
   },
 };
+
+/**
+ * Formats a number as a UZS price string (e.g., 45000 -> "45 000 UZS")
+ */
+export const formatUZS = (price: number): string => {
+  return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " UZS";
+};

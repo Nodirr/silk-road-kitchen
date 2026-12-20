@@ -1,26 +1,143 @@
-import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, TYPOGRAPHY } from '../../constants/theme';
+import React, { useState, useMemo } from 'react';
+import { 
+  View, 
+  Text, 
+  StyleSheet, 
+  FlatList, 
+  TouchableOpacity, 
+  SafeAreaView 
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { COLORS, SPACING, TYPOGRAPHY } from '../../constants/theme';
+import { MENU_ITEMS } from '../../data/menu';
+import { DishCard } from '../../components/menu/DishCard';
+import { MenuItem } from '../../types/menu';
 
 export default function MenuScreen() {
+  const router = useRouter();
+  const [activeCategory, setActiveCategory] = useState<string>('All');
+
+  // Derive unique categories from menu data
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(MENU_ITEMS.map(item => item.category)));
+    return ['All', ...unique];
+  }, []);
+
+  // Filter items based on active category
+  const filteredItems = useMemo(() => {
+    if (activeCategory === 'All') return MENU_ITEMS;
+    return MENU_ITEMS.filter(item => item.category === activeCategory);
+  }, [activeCategory]);
+
+  const handleDishPress = (item: MenuItem) => {
+    router.push(`/dish/${item.id}` as any);
+  };
+
+  const renderCategoryItem = ({ item }: { item: string }) => {
+    const isActive = activeCategory === item;
+    return (
+      <TouchableOpacity
+        style={[
+          styles.categoryTab,
+          isActive && styles.categoryTabActive
+        ]}
+        onPress={() => setActiveCategory(item)}
+      >
+        <Text style={[
+          styles.categoryTabText,
+          isActive && styles.categoryTabTextActive
+        ]}>
+          {item}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
+
   return (
-    <View style={styles.container}>
-      <Text style={TYPOGRAPHY.h2}>Our Menu</Text>
-      <Text style={styles.placeholder}>Delicious Uzbek cuisine coming soon!</Text>
-    </View>
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <Text style={TYPOGRAPHY.h1}>Our Menu</Text>
+      </View>
+
+      <View style={styles.tabsContainer}>
+        <FlatList
+          data={categories}
+          renderItem={renderCategoryItem}
+          keyExtractor={item => item}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.tabsList}
+        />
+      </View>
+
+      <FlatList
+        data={filteredItems}
+        renderItem={({ item }) => (
+          <DishCard item={item} onPress={handleDishPress} />
+        )}
+        keyExtractor={item => item.id}
+        contentContainerStyle={styles.menuList}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No dishes found in this category.</Text>
+          </View>
+        }
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
     backgroundColor: COLORS.cream,
-    padding: 20,
   },
-  placeholder: {
+  header: {
+    padding: SPACING.lg,
+    backgroundColor: COLORS.cream,
+  },
+  tabsContainer: {
+    backgroundColor: COLORS.cream,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.lightGray,
+  },
+  tabsList: {
+    paddingHorizontal: SPACING.md,
+    paddingBottom: SPACING.sm,
+  },
+  categoryTab: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+    marginRight: SPACING.sm,
+    borderRadius: 20,
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.lightGray,
+    minHeight: 44, // Reasonable height for tabs, while maintaining 52px targets for main buttons
+    justifyContent: 'center',
+  },
+  categoryTabActive: {
+    backgroundColor: COLORS.amber,
+    borderColor: COLORS.amber,
+  },
+  categoryTabText: {
     ...TYPOGRAPHY.body,
-    marginTop: 10,
+    fontWeight: '600',
+    color: COLORS.slate,
+  },
+  categoryTabTextActive: {
+    color: COLORS.white,
+  },
+  menuList: {
+    padding: SPACING.md,
+  },
+  emptyContainer: {
+    padding: SPACING.xxl,
+    alignItems: 'center',
+  },
+  emptyText: {
+    ...TYPOGRAPHY.body,
+    color: COLORS.gray,
     textAlign: 'center',
   },
 });

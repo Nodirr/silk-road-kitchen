@@ -10,10 +10,10 @@ and merged on its own.
 - [x] Build Home screen per wireframes: restaurant name ("Silk Road Kitchen"), hero photo, opening hours (11:00 – 23:00), Tashkent address, and quick navigation buttons ("Book a Table", "View Menu")
 
 ## Phase 2 — Menu & Dish Details
-- [ ] Define `MenuItem` type and mock catalog in `src/data/menu.ts` (Tashkent Plov, Achichuk Salad, Somsa, Green Tea, etc. with prices in UZS and prep times)
-- [ ] Build Menu screen with category filter tabs (`All`, `Mains`, `Salads`, `Drinks`)
-- [ ] Display dish cards featuring photos, names, prices in UZS, and preparation time badges
-- [ ] Build Dish Details screen/modal with back navigation, large photo, detailed description, prep time, price in UZS, and quantity selector `[-] 1 [+]`
+- [x] Define `MenuItem` type and mock catalog in `src/data/menu.ts` (Tashkent Plov, Achichuk Salad, Somsa, Green Tea, etc. with prices in UZS and prep times)
+- [x] Build Menu screen with category filter tabs (`All`, `Mains`, `Salads`, `Drinks`)
+- [x] Display dish cards featuring photos, names, prices in UZS, and preparation time badges
+- [x] Build Dish Details screen/modal with back navigation, large photo, detailed description, prep time, price in UZS, and quantity selector `[-] 1 [+]`
 
 ## Phase 3 — Table Booking & Availability Check
 - [ ] Define `Table` type and mock tables in `src/data/tables.ts`
